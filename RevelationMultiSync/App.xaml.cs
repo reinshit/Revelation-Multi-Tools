@@ -13,6 +13,9 @@ public partial class App : Application
 
     public static IServiceProvider Services { get; private set; } = null!;
 
+    /// <summary>The main window — needed for owner HWND (file pickers etc.).</summary>
+    public static Window? MainWindow { get; private set; }
+
     public App()
     {
         InitializeComponent();
@@ -40,12 +43,14 @@ public partial class App : Application
             new LoginService(sp.GetRequiredService<IInjectorService>(),
                 AppPaths.OAuthHookDll, sp.GetRequiredService<ISettingsService>(),
                 AppPaths.RevloginConfig, AppPaths.LoginProfilesDir));
+        sc.AddSingleton<IAccountCreatorService, AccountCreatorService>();
         sc.AddSingleton<CaptionRenamer>();
 
         // ViewModels
         sc.AddSingleton<SyncViewModel>();
         sc.AddSingleton<PerformanceViewModel>();
         sc.AddSingleton<AccountsViewModel>();
+        sc.AddSingleton<ZingIdGenViewModel>();
         sc.AddSingleton<MacroViewModel>();
         sc.AddSingleton<LayoutViewModel>();
 
@@ -55,6 +60,7 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         _window = new MainWindow();
+        MainWindow = _window;
         _window.Activate();
     }
 }

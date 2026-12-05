@@ -23,6 +23,8 @@
             <!-- Compact page titles: shadow the framework TitleTextBlockStyle (which pages use)
                  with the smaller Subtitle size, so every page header is tighter in one place. -->
             <Style x:Key="TitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}" />
+
+            <local:NotBoolConverter x:Key="NotBool" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

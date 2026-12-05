@@ -45,6 +45,11 @@
                         <FontIcon Glyph="&#xE77B;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="ZingID Gen" Tag="zingidgen">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8FA;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="Sync" Tag="sync">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE895;" />

@@ -66,6 +66,7 @@ public sealed partial class MainWindow : Window
         System.Type? page = tag switch
         {
             "accounts" => typeof(AccountsPage),
+            "zingidgen" => typeof(ZingIdGenPage),
             "sync" => typeof(SyncPage),
             "macro" => typeof(MacroPage),
             "performance" => typeof(PerformancePage),

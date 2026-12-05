@@ -30,7 +30,8 @@ public sealed partial class AccountsViewModel : ObservableObject
         Reload();
     }
 
-    private void Reload()
+    /// <summary>Refresh the list from the store — call after another VM adds accounts to the vault.</summary>
+    public void Reload()
     {
         Accounts.Clear();
         foreach (Account a in _store.List())
