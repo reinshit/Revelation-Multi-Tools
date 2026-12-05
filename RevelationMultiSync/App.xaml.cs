@@ -1,36 +1,45 @@
-﻿using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using RevelationMultiSync.Core.Services;
+using RevelationMultiSync.Services;
+using RevelationMultiSync.ViewModels;
 
 namespace RevelationMultiSync;
 
-/// <summary>
-/// Provides application-specific behavior to supplement the default Application class.
-/// </summary>
+/// <summary>Application entry point + dependency-injection container.</summary>
 public partial class App : Application
 {
     private Window? _window;
-    
-    /// <summary>
-    /// Initializes the singleton application object.  This is the first line of authored code
-    /// executed, and as such is the logical equivalent of main() or WinMain().
-    /// </summary>
+
+    public static IServiceProvider Services { get; private set; } = null!;
+
     public App()
     {
         InitializeComponent();
+        Services = ConfigureServices();
     }
 
-    /// <summary>
-    /// Invoked when the application is launched.
-    /// </summary>
-    /// <param name="args">Details about the launch request and process.</param>
-    protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+    private static IServiceProvider ConfigureServices()
+    {
+        var sc = new ServiceCollection();
+
+        sc.AddSingleton<LogService>();
+
+        // Core services (Phase 1 + Phase 3)
+        sc.AddSingleton<IWin32InteropService, Win32InteropService>();
+        sc.AddSingleton<IInjectorService, InjectorService>();
+        sc.AddSingleton<ISettingsService>(_ => new SettingsService(AppPaths.SettingsFile));
+        sc.AddSingleton<IAccountStore>(_ => new AccountStore(AppPaths.AccountsFile));
+        sc.AddSingleton<ISyncEngine>(sp =>
+            new SyncEngine(sp.GetRequiredService<IInjectorService>(), AppPaths.SyncInputDll));
+
+        // ViewModels
+        sc.AddSingleton<SyncViewModel>();
+
+        return sc.BuildServiceProvider();
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         _window = new MainWindow();
         _window.Activate();

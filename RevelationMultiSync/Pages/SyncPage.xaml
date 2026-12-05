@@ -6,48 +6,115 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:RevelationMultiSync.Pages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:RevelationMultiSync.ViewModels"
     mc:Ignorable="d">
 
-    <ScrollViewer>
-        <StackPanel Padding="24,16,24,16" Spacing="12">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Sync" />
+    <Grid Padding="24,16,24,12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="Scan" />
-                <Button Content="Set master" />
-                <Button Content="Thumbnails" />
-            </StackPanel>
+        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Sync" />
 
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <ToggleSwitch Header="" OffContent="All windows" OnContent="All windows" />
-                <TextBox PlaceholderText="Filter title…" Width="240" VerticalAlignment="Center" />
-            </StackPanel>
-
-            <Border
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16">
-                <StackPanel Spacing="4">
-                    <TextBlock FontWeight="SemiBold" Text="Master:  —" />
-                    <TextBlock Opacity="0.7" Text="Slaves:  0" />
-                </StackPanel>
-            </Border>
-
-            <Button
-                Content="Start Sync"
-                Height="40"
-                HorizontalAlignment="Stretch"
-                Style="{StaticResource AccentButtonStyle}" />
-
-            <CheckBox Content="Sync mouse movement (not just clicks)" />
-            <CheckBox Content="Injection mode (PC / Unity game)" />
-
-            <TextBlock
-                Opacity="0.6"
-                TextWrapping="Wrap"
-                Text="Hotkeys:  Ctrl+Alt+S sync  ·  Ctrl+Alt+R record  ·  Ctrl+Alt+X stop.  (wired in Phase 3)" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="Scan" Command="{x:Bind ViewModel.ScanCommand}" />
+            <Button Content="Set master" Command="{x:Bind ViewModel.SetMasterCommand}" />
+            <Button Content="Thumbnails" IsEnabled="False" ToolTipService.ToolTip="Wired in Phase 6" />
         </StackPanel>
-    </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+            <ToggleSwitch
+                MinWidth="0"
+                OffContent="All windows"
+                OnContent="All windows"
+                IsOn="{x:Bind ViewModel.IncludeAll, Mode=TwoWay}" />
+            <TextBox
+                Width="240"
+                VerticalAlignment="Center"
+                PlaceholderText="Filter title…  (then Scan)"
+                Text="{x:Bind ViewModel.TitleFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <ListView
+            Grid.Row="3"
+            Margin="0,4,0,0"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            SelectionMode="Single"
+            ItemsSource="{x:Bind ViewModel.Windows}"
+            SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:WindowRow">
+                    <Grid Padding="4,6,4,6" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox
+                            Grid.Column="0"
+                            MinWidth="0"
+                            VerticalAlignment="Center"
+                            IsChecked="{x:Bind IsIncluded, Mode=TwoWay}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind Subtitle}" Opacity="0.6" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"
+                            FontSize="11"
+                            FontWeight="Bold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="MASTER"
+                            Visibility="{x:Bind MasterVisibility, Mode=OneWay}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel Grid.Row="4" Spacing="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" Text="{x:Bind ViewModel.MasterText, Mode=OneWay}" />
+                    <TextBlock Opacity="0.7" Text="{x:Bind ViewModel.SlavesText, Mode=OneWay}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="1"
+                    MinWidth="140"
+                    Height="38"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Command="{x:Bind ViewModel.ToggleSyncCommand}"
+                    Content="{x:Bind ViewModel.SyncButtonText, Mode=OneWay}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="18">
+                <ToggleSwitch
+                    MinWidth="0"
+                    OffContent="Sync mouse move"
+                    OnContent="Sync mouse move"
+                    IsOn="{x:Bind ViewModel.SyncMouseMove, Mode=TwoWay}" />
+                <ToggleSwitch
+                    MinWidth="0"
+                    OffContent="Injection mode (PC/Unity)"
+                    OnContent="Injection mode (PC/Unity)"
+                    IsOn="{x:Bind ViewModel.InjectMode, Mode=TwoWay}" />
+            </StackPanel>
+            <TextBlock
+                Opacity="0.55"
+                FontSize="12"
+                Text="Hotkeys:  Ctrl+Alt+S sync  ·  Ctrl+Alt+R record  ·  Ctrl+Alt+X stop" />
+        </StackPanel>
+    </Grid>
 </Page>

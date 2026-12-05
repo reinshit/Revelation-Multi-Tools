@@ -1,7 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using RevelationMultiSync.Pages;
+using RevelationMultiSync.Services;
 
 namespace RevelationMultiSync;
 
@@ -16,7 +18,20 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
+        App.Services.GetRequiredService<LogService>().Appended += OnLog;
+
         NavFrame.Navigate(typeof(AccountsPage));
+    }
+
+    private void OnLog(string line)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            LogBox.Text += $"[{DateTime.Now:HH:mm:ss}] {line}\n";
+            LogBox.Select(LogBox.Text.Length, 0);  // move caret to the end so it scrolls
+            if (LogExpander is { IsExpanded: false })
+                LogExpander.IsExpanded = true;
+        });
     }
 
     private void TitleBar_PaneToggleRequested(TitleBar sender, object args)
