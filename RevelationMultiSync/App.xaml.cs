@@ -35,10 +35,14 @@ public partial class App : Application
         sc.AddSingleton<IPerfController>(sp =>
             new PerfController(sp.GetRequiredService<IInjectorService>(),
                 sp.GetRequiredService<IWin32InteropService>(), AppPaths.LiteboxDll));
+        sc.AddSingleton<ILoginService>(sp =>
+            new LoginService(sp.GetRequiredService<IInjectorService>(),
+                AppPaths.OAuthHookDll, AppPaths.GamePath, AppPaths.RevloginConfig, AppPaths.LoginProfilesDir));
 
         // ViewModels
         sc.AddSingleton<SyncViewModel>();
         sc.AddSingleton<PerformanceViewModel>();
+        sc.AddSingleton<AccountsViewModel>();
 
         return sc.BuildServiceProvider();
     }

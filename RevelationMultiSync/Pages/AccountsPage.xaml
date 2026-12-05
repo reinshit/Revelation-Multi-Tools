@@ -6,9 +6,10 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:RevelationMultiSync.Pages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:RevelationMultiSync.ViewModels"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,8" RowSpacing="14">
+    <Grid Padding="24,16,24,10" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -18,37 +19,57 @@
 
         <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Accounts" />
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-            <Button Content="+ Add" Style="{StaticResource AccentButtonStyle}" />
-            <Button Content="Launch All" />
-            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="Window" VerticalAlignment="Center" Opacity="0.7" />
-                <ComboBox SelectedIndex="0" Width="120">
-                    <ComboBoxItem Content="hidden" />
-                    <ComboBoxItem Content="show" />
-                    <ComboBoxItem Content="headless" />
-                </ComboBox>
+        <Grid Grid.Row="1">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
+                <Button Content="+ Add" Style="{StaticResource AccentButtonStyle}" Click="OnAdd" />
+                <Button Content="Launch All" Command="{x:Bind ViewModel.LaunchAllCommand}" />
             </StackPanel>
-        </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Window" VerticalAlignment="Center" Opacity="0.7" />
+                <ComboBox Width="116"
+                          ItemsSource="{x:Bind ViewModel.WindowModes}"
+                          SelectedItem="{x:Bind ViewModel.WindowMode, Mode=TwoWay}" />
+            </StackPanel>
+        </Grid>
 
-        <Border
+        <ListView
             Grid.Row="2"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
-            CornerRadius="8">
-            <TextBlock
-                Margin="16"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"
-                Opacity="0.6"
-                Text="No accounts yet — click “+ Add”.  (wired in Phase 5)" />
-        </Border>
+            CornerRadius="8"
+            SelectionMode="None"
+            ItemsSource="{x:Bind ViewModel.Accounts}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccountRow">
+                    <Grid Padding="4,8,4,8" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind Subtitle}" Opacity="0.6" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   MinWidth="120" TextAlignment="Right" Opacity="0.75" FontSize="12"
+                                   Text="{x:Bind Status, Mode=OneWay}" />
+                        <Button Grid.Column="2" VerticalAlignment="Center" MinWidth="72"
+                                Content="Launch" IsEnabled="{x:Bind CanLaunch, Mode=OneWay}" Click="OnLaunch" />
+                        <Button Grid.Column="3" VerticalAlignment="Center" Content="Edit" Click="OnEdit" />
+                        <Button Grid.Column="4" VerticalAlignment="Center" Content="✕" Margin="0,0,4,0" Click="OnDelete" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
 
         <TextBlock
             Grid.Row="3"
             Opacity="0.6"
             TextWrapping="Wrap"
-            Text="Zing accounts. Each row logs in just that account; Launch All runs them one by one." />
+            Text="Zing accounts. Each row logs in just that account; Launch All runs them one by one. Passwords are stored encrypted (DPAPI). Window mode: hidden = off-screen browser (best reCAPTCHA)." />
     </Grid>
 </Page>
