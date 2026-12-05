@@ -6,7 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:RevelationMultiSync"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="Revelation Multi Sync"
+    Title="Revelation Multi Tools"
     mc:Ignorable="d">
     <Window.SystemBackdrop>
         <MicaBackdrop />
@@ -20,7 +20,7 @@
 
         <TitleBar
             x:Name="AppTitleBar"
-            Title="Revelation Multi Sync"
+            Title="Revelation Multi Tools"
             IsBackButtonVisible="{x:Bind NavFrame.CanGoBack, Mode=OneWay}"
             IsPaneToggleButtonVisible="True"
             BackRequested="TitleBar_BackRequested"

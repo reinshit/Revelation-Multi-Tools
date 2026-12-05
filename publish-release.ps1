@@ -4,7 +4,7 @@
 # Run it whenever you want a fresh release build:
 #   powershell -ExecutionPolicy Bypass -File publish-release.ps1
 #
-# Output: dist\win-x64\RevelationMultiSync.exe  - one .exe (~314 MB compressed) that bundles
+# Output: dist\win-x64\RevelationMultiTools.exe  - one .exe (~314 MB compressed) that bundles
 # the .NET + Windows App SDK runtimes, the native mod DLLs (syncinput/litebox/oauth_hook) and
 # the Playwright driver (IncludeAllContentForSelfExtract self-extracts them to a temp dir at run;
 # EnableCompressionInSingleFile shrinks ~914 MB -> ~314 MB, first-run startup slightly slower).
@@ -44,7 +44,7 @@ Write-Host "Output folder: $out"
 Get-ChildItem $out -File | Sort-Object Length -Descending |
     Select-Object -First 8 Name, @{ N = "MB"; E = { [math]::Round($_.Length / 1MB, 2) } } | Format-Table -AutoSize
 
-$exe = Join-Path $out "RevelationMultiSync.exe"
+$exe = Join-Path $out "RevelationMultiTools.exe"
 if (Test-Path $exe) {
     Write-Host "Run it (prompts UAC - the app needs Administrator):"
     Write-Host "  `"$exe`"" -ForegroundColor Yellow

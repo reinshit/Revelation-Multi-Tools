@@ -40,7 +40,7 @@ public sealed class ThumbnailWindow
         EnsureClassRegistered();
         nint hInst = SyncInterop.GetModuleHandleW(null);
         _hwnd = DwmInterop.CreateWindowExW(
-            0, ClassName, "Thumbnails — Revelation Multi Sync",
+            0, ClassName, "Thumbnails - Revelation Multi Tools",
             DwmInterop.WS_OVERLAPPEDWINDOW,
             DwmInterop.CW_USEDEFAULT, DwmInterop.CW_USEDEFAULT, 920, 620,
             0, 0, hInst, 0);
