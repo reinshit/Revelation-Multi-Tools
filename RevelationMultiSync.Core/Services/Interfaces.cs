@@ -40,10 +40,10 @@ public interface IPipeClient : IDisposable
 {
     bool Connected { get; }
     bool Connect();
-    void Configure(nint hwnd);
-    void SendMouse(uint msg, int x, int y, uint flags, int wheel);
-    void SendKey(uint msg, uint vk, uint scan);
-    void Clear();
+    bool Configure(nint hwnd);
+    bool SendMouse(uint msg, int x, int y, uint flags, int wheel);
+    bool SendKey(uint msg, uint vk, uint scan);
+    bool Clear();
 }
 
 /// <summary>TRACK 1c — DPAPI-encrypted credential store (reads existing accounts.dat).</summary>

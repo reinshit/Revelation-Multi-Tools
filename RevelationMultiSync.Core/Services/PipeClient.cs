@@ -34,14 +34,14 @@ public sealed class PipeClient : IPipeClient
         return false;
     }
 
-    public void Configure(nint hwnd) => Send(Pack(CMD_CONFIG, hwnd: unchecked((ulong)hwnd.ToInt64())));
+    public bool Configure(nint hwnd) => Send(Pack(CMD_CONFIG, hwnd: unchecked((ulong)hwnd.ToInt64())));
 
-    public void SendMouse(uint msg, int x, int y, uint flags, int wheel)
+    public bool SendMouse(uint msg, int x, int y, uint flags, int wheel)
         => Send(Pack(CMD_MOUSE, msg, x, y, flags, wheel));
 
-    public void SendKey(uint msg, uint vk, uint scan) => Send(Pack(CMD_KEY, msg: msg, vk: vk, scan: scan));
+    public bool SendKey(uint msg, uint vk, uint scan) => Send(Pack(CMD_KEY, msg: msg, vk: vk, scan: scan));
 
-    public void Clear() => Send(Pack(CMD_CLEAR));
+    public bool Clear() => Send(Pack(CMD_CLEAR));
 
     private bool Send(byte[] payload)
     {
