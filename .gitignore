@@ -16,3 +16,13 @@ dist/
 
 # Logs
 *.log
+
+# User data / secrets (also live under %LOCALAPPDATA%, never commit)
+accounts.dat
+accounts*.json
+login_profiles/
+settings.json
+macros/
+
+# Internal dev notes (not for end users)
+ROADMAP.md

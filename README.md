@@ -32,7 +32,7 @@ x64-only on purpose: DLL injection requires the injector and the target to match
 
 ## Build
 
-Prereqs: a per-user .NET 10 SDK (see `ROADMAP.md`, Phase 0).
+Prereqs: a per-user .NET 10 SDK.
 
 ```powershell
 # Debug run (from the solution folder)
@@ -64,6 +64,5 @@ RevelationMultiSync.sln
 ├─ RevelationMultiSync/          WinUI 3 app (pages, viewmodels, app shell)
 ├─ RevelationMultiSync.Core/     services + Win32 interop
 ├─ native/                       syncinput.dll, litebox.dll, oauth_hook.dll
-├─ publish-release.ps1           one-shot Release build
-└─ ROADMAP.md                    phased rewrite plan + native DLL contracts
+└─ publish-release.ps1           one-shot Release build
 ```
