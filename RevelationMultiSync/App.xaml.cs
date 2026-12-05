@@ -32,9 +32,13 @@ public partial class App : Application
         sc.AddSingleton<IAccountStore>(_ => new AccountStore(AppPaths.AccountsFile));
         sc.AddSingleton<ISyncEngine>(sp =>
             new SyncEngine(sp.GetRequiredService<IInjectorService>(), AppPaths.SyncInputDll));
+        sc.AddSingleton<IPerfController>(sp =>
+            new PerfController(sp.GetRequiredService<IInjectorService>(),
+                sp.GetRequiredService<IWin32InteropService>(), AppPaths.LiteboxDll));
 
         // ViewModels
         sc.AddSingleton<SyncViewModel>();
+        sc.AddSingleton<PerformanceViewModel>();
 
         return sc.BuildServiceProvider();
     }

@@ -6,9 +6,10 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:RevelationMultiSync.Pages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:RevelationMultiSync.ViewModels"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,8" RowSpacing="12">
+    <Grid Padding="24,16,24,12" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -20,8 +21,12 @@
         <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Performance" />
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
-            <Button Content="Rescan" />
-            <ToggleSwitch OffContent="Auto-inject on scan" OnContent="Auto-inject on scan" />
+            <Button Content="Rescan" Command="{x:Bind ViewModel.RescanCommand}" />
+            <ToggleSwitch
+                MinWidth="0"
+                OffContent="Auto-inject on scan"
+                OnContent="Auto-inject on scan"
+                IsOn="{x:Bind ViewModel.AutoInject, Mode=TwoWay}" />
         </StackPanel>
 
         <Border
@@ -33,39 +38,71 @@
             Padding="12">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBlock Text="FPS" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Value="30" Minimum="1" Width="80" SpinButtonPlacementMode="Compact" />
+                <NumberBox Width="84" Minimum="1" SmallChange="5" SpinButtonPlacementMode="Compact"
+                           Value="{x:Bind ViewModel.GlobalFps, Mode=TwoWay}" />
                 <TextBlock Text="Res" VerticalAlignment="Center" Opacity="0.7" />
-                <ComboBox SelectedIndex="0" Width="80">
-                    <ComboBoxItem Content="1.0" />
-                    <ComboBoxItem Content="0.8" />
-                    <ComboBoxItem Content="0.6" />
-                    <ComboBoxItem Content="0.5" />
-                    <ComboBoxItem Content="0.4" />
-                </ComboBox>
+                <NumberBox Width="90" Minimum="0.3" Maximum="1.0" SmallChange="0.1" SpinButtonPlacementMode="Compact"
+                           Value="{x:Bind ViewModel.GlobalResScale, Mode=TwoWay}" />
                 <TextBlock Text="Far" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Value="0" Minimum="0" Width="90" SpinButtonPlacementMode="Compact" />
-                <Button Content="Apply to all" />
+                <NumberBox Width="94" Minimum="0" SmallChange="20" SpinButtonPlacementMode="Compact"
+                           Value="{x:Bind ViewModel.GlobalFarClip, Mode=TwoWay}" />
+                <Button Content="Apply to all" Command="{x:Bind ViewModel.ApplyGlobalCommand}" />
             </StackPanel>
         </Border>
 
-        <Border
+        <ListView
             Grid.Row="3"
+            Margin="0,4,0,0"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
-            CornerRadius="8">
-            <TextBlock
-                Margin="16"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"
-                Opacity="0.6"
-                Text="No game window — launch one, then Rescan.  (wired in Phase 4)" />
-        </Border>
+            CornerRadius="8"
+            SelectionMode="None"
+            ItemsSource="{x:Bind ViewModel.Windows}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PerfRow">
+                    <Grid Padding="4,8,4,8" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind Subtitle}" Opacity="0.6" FontSize="12" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                            OffContent="Render" OnContent="Render"
+                            IsEnabled="{x:Bind Injected, Mode=OneWay}"
+                            IsOn="{x:Bind Render, Mode=TwoWay}"
+                            Toggled="OnRenderToggled" />
+                        <ToggleSwitch
+                            Grid.Column="2" MinWidth="0" VerticalAlignment="Center"
+                            OffContent="Lite" OnContent="Lite"
+                            IsEnabled="{x:Bind Injected, Mode=OneWay}"
+                            IsOn="{x:Bind Lite, Mode=TwoWay}"
+                            Toggled="OnLiteToggled" />
+                        <Button Grid.Column="3" VerticalAlignment="Center" MinWidth="64"
+                                Content="{x:Bind HideLabel, Mode=OneWay}" Click="OnHide" />
+                        <Button Grid.Column="4" VerticalAlignment="Center" MinWidth="80"
+                                Content="{x:Bind SuspendLabel, Mode=OneWay}" Click="OnSuspend" />
+                        <Button Grid.Column="5" VerticalAlignment="Center" MinWidth="80" Margin="0,0,4,0"
+                                Content="{x:Bind InjectLabel, Mode=OneWay}"
+                                IsEnabled="{x:Bind CanInject, Mode=OneWay}" Click="OnInject" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
 
         <TextBlock
             Grid.Row="4"
-            Opacity="0.6"
+            Opacity="0.55"
+            FontSize="12"
             TextWrapping="Wrap"
-            Text="Render off = world stops drawing (GPU ~0, bot keeps running) · Lite = low quality + FPS cap · Res &lt; 1.0 = dynamic resolution · Far = render distance." />
+            Text="Inject litebox, then: Render off = world stops drawing (GPU ~0, bot keeps running) · Lite = low quality + FPS cap · Res &lt; 1.0 = dynamic resolution · Far = render distance (m). Hide/Suspend save compositor / CPU." />
     </Grid>
 </Page>

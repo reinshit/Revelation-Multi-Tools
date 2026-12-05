@@ -19,8 +19,16 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
         App.Services.GetRequiredService<LogService>().Appended += OnLog;
+        Closed += OnMainClosed;
 
         NavFrame.Navigate(typeof(AccountsPage));
+    }
+
+    private void OnMainClosed(object sender, WindowEventArgs args)
+    {
+        // Don't leave hooks running, or any instance hidden / frozen / render-off.
+        try { App.Services.GetRequiredService<Core.Services.ISyncEngine>().Dispose(); } catch { }
+        try { App.Services.GetRequiredService<ViewModels.PerformanceViewModel>().ReleaseAll(); } catch { }
     }
 
     private void OnLog(string line)
