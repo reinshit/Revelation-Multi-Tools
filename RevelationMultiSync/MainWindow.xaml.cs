@@ -15,8 +15,9 @@ public sealed partial class MainWindow : Window
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         AppWindow.SetIcon("Assets/AppIcon.ico");
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(840, 580));  // compact default
 
         App.Services.GetRequiredService<LogService>().Appended += OnLog;
         Closed += OnMainClosed;

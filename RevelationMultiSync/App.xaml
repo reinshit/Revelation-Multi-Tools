@@ -19,6 +19,10 @@
             <Color x:Key="SystemAccentColorDark1">#FF6A46F0</Color>
             <Color x:Key="SystemAccentColorDark2">#FF5938D0</Color>
             <Color x:Key="SystemAccentColorDark3">#FF472BA8</Color>
+
+            <!-- Compact page titles: shadow the framework TitleTextBlockStyle (which pages use)
+                 with the smaller Subtitle size, so every page header is tighter in one place. -->
+            <Style x:Key="TitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

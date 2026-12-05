@@ -14,7 +14,7 @@
 
     <Grid RequestedTheme="Dark">
         <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
+            <RowDefinition Height="40" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -36,6 +36,7 @@
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             IsSettingsVisible="False"
+            OpenPaneLength="168"
             PaneDisplayMode="Left"
             SelectionChanged="NavView_SelectionChanged">
             <NavigationView.MenuItems>
@@ -75,15 +76,16 @@
                 <Expander
                     x:Name="LogExpander"
                     Grid.Row="1"
-                    Margin="12,6,12,12"
+                    Margin="10,2,10,8"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
                     Header="Log">
                     <TextBox
                         x:Name="LogBox"
-                        Height="120"
+                        Height="84"
                         AcceptsReturn="True"
                         FontFamily="Consolas"
+                        FontSize="12"
                         IsReadOnly="True"
                         TextWrapping="Wrap" />
                 </Expander>

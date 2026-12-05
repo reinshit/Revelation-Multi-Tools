@@ -9,7 +9,7 @@
     mc:Ignorable="d">
 
     <ScrollViewer>
-        <StackPanel Padding="24,16,24,16" Spacing="12">
+        <StackPanel Padding="16,10,16,12" Spacing="8">
             <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Layout" />
 
             <Grid ColumnSpacing="16" RowSpacing="10" MaxWidth="360" HorizontalAlignment="Left">
