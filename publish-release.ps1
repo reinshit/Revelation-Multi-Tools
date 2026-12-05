@@ -4,10 +4,12 @@
 # Run it whenever you want a fresh release build:
 #   powershell -ExecutionPolicy Bypass -File publish-release.ps1
 #
-# Output: dist\win-x64\RevelationMultiSync.exe  — one large .exe that bundles the .NET +
-# Windows App SDK runtimes, the native mod DLLs (syncinput/litebox/oauth_hook) and the
-# Playwright driver (IncludeAllContentForSelfExtract self-extracts them to a temp dir at run).
+# Output: dist\win-x64\RevelationMultiSync.exe  - one .exe (~314 MB compressed) that bundles
+# the .NET + Windows App SDK runtimes, the native mod DLLs (syncinput/litebox/oauth_hook) and
+# the Playwright driver (IncludeAllContentForSelfExtract self-extracts them to a temp dir at run;
+# EnableCompressionInSingleFile shrinks ~914 MB -> ~314 MB, first-run startup slightly slower).
 # The app still requires Administrator (it elevates via UAC on launch).
+# NOTE: login also needs Chromium once -> run:  playwright.ps1 install chromium  (browser is NOT bundled).
 
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -32,6 +34,7 @@ dotnet publish $proj -c Release -r win-x64 `
     -p:IncludeAllContentForSelfExtract=true `
     -p:EnableMsixTooling=true `
     -p:PublishReadyToRun=false `
+    -p:EnableCompressionInSingleFile=true `
     -o $out
 if ($LASTEXITCODE -ne 0) { throw "publish failed (exit $LASTEXITCODE)." }
 
