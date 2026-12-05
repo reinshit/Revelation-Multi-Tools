@@ -6,8 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Platforms>x64</Platforms>
+    <!-- No <Platforms> lock: this library builds AnyCPU (and x64 when the App pulls it);
+         the x64 requirement for injection is enforced by the App project being x64. -->
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
+  </ItemGroup>
 
   <!-- TRACK 1c adds: System.Security.Cryptography.ProtectedData (DPAPI) -->
 
