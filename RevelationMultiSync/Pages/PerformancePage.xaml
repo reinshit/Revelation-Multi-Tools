@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="RevelationMultiSync.Pages.PerformancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:RevelationMultiSync.Pages"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24,16,24,8" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Performance" />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+            <Button Content="Rescan" />
+            <ToggleSwitch OffContent="Auto-inject on scan" OnContent="Auto-inject on scan" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="2"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="12">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Text="FPS" VerticalAlignment="Center" Opacity="0.7" />
+                <NumberBox Value="30" Minimum="1" Width="80" SpinButtonPlacementMode="Compact" />
+                <TextBlock Text="Res" VerticalAlignment="Center" Opacity="0.7" />
+                <ComboBox SelectedIndex="0" Width="80">
+                    <ComboBoxItem Content="1.0" />
+                    <ComboBoxItem Content="0.8" />
+                    <ComboBoxItem Content="0.6" />
+                    <ComboBoxItem Content="0.5" />
+                    <ComboBoxItem Content="0.4" />
+                </ComboBox>
+                <TextBlock Text="Far" VerticalAlignment="Center" Opacity="0.7" />
+                <NumberBox Value="0" Minimum="0" Width="90" SpinButtonPlacementMode="Compact" />
+                <Button Content="Apply to all" />
+            </StackPanel>
+        </Border>
+
+        <Border
+            Grid.Row="3"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <TextBlock
+                Margin="16"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Opacity="0.6"
+                Text="No game window — launch one, then Rescan.  (wired in Phase 4)" />
+        </Border>
+
+        <TextBlock
+            Grid.Row="4"
+            Opacity="0.6"
+            TextWrapping="Wrap"
+            Text="Render off = world stops drawing (GPU ~0, bot keeps running) · Lite = low quality + FPS cap · Res &lt; 1.0 = dynamic resolution · Far = render distance." />
+    </Grid>
+</Page>

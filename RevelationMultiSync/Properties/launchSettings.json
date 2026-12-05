@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "RevelationMultiSync (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "RevelationMultiSync (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

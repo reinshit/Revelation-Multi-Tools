@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RevelationMultiSync.Core/RevelationMultiSync.Core.csproj" />
+  <Project Path="RevelationMultiSync/RevelationMultiSync.csproj" />
+</Solution>

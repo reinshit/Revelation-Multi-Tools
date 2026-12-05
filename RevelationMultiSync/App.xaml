@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="RevelationMultiSync.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:RevelationMultiSync">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Violet accent (matches the Python app's #7C5CFF). Overrides the
+                 system accent app-wide; the ramp feeds dark-theme control states. -->
+            <Color x:Key="SystemAccentColor">#FF7C5CFF</Color>
+            <Color x:Key="SystemAccentColorLight1">#FF9B82FF</Color>
+            <Color x:Key="SystemAccentColorLight2">#FFB3A1FF</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFCFC3FF</Color>
+            <Color x:Key="SystemAccentColorDark1">#FF6A46F0</Color>
+            <Color x:Key="SystemAccentColorDark2">#FF5938D0</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF472BA8</Color>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

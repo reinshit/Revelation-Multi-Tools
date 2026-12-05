@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="RevelationMultiSync.Pages.SyncPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:RevelationMultiSync.Pages"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+        <StackPanel Padding="24,16,24,16" Spacing="12">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Sync" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Scan" />
+                <Button Content="Set master" />
+                <Button Content="Thumbnails" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <ToggleSwitch Header="" OffContent="All windows" OnContent="All windows" />
+                <TextBox PlaceholderText="Filter title…" Width="240" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+                <StackPanel Spacing="4">
+                    <TextBlock FontWeight="SemiBold" Text="Master:  —" />
+                    <TextBlock Opacity="0.7" Text="Slaves:  0" />
+                </StackPanel>
+            </Border>
+
+            <Button
+                Content="Start Sync"
+                Height="40"
+                HorizontalAlignment="Stretch"
+                Style="{StaticResource AccentButtonStyle}" />
+
+            <CheckBox Content="Sync mouse movement (not just clicks)" />
+            <CheckBox Content="Injection mode (PC / Unity game)" />
+
+            <TextBlock
+                Opacity="0.6"
+                TextWrapping="Wrap"
+                Text="Hotkeys:  Ctrl+Alt+S sync  ·  Ctrl+Alt+R record  ·  Ctrl+Alt+X stop.  (wired in Phase 3)" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

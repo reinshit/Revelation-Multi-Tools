@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="RevelationMultiSync.Pages.AccountsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:RevelationMultiSync.Pages"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24,16,24,8" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Accounts" />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="+ Add" Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="Launch All" />
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="Window" VerticalAlignment="Center" Opacity="0.7" />
+                <ComboBox SelectedIndex="0" Width="120">
+                    <ComboBoxItem Content="hidden" />
+                    <ComboBoxItem Content="show" />
+                    <ComboBoxItem Content="headless" />
+                </ComboBox>
+            </StackPanel>
+        </StackPanel>
+
+        <Border
+            Grid.Row="2"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <TextBlock
+                Margin="16"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Opacity="0.6"
+                Text="No accounts yet — click “+ Add”.  (wired in Phase 5)" />
+        </Border>
+
+        <TextBlock
+            Grid.Row="3"
+            Opacity="0.6"
+            TextWrapping="Wrap"
+            Text="Zing accounts. Each row logs in just that account; Launch All runs them one by one." />
+    </Grid>
+</Page>
