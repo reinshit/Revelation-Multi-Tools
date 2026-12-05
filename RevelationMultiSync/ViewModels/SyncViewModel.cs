@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using RevelationMultiSync.Core.Models;
 using RevelationMultiSync.Core.Services;
@@ -161,6 +162,21 @@ public sealed partial class SyncViewModel : ObservableObject
         SlavesText = "Slaves:  " + slaves.Count;
     }
 
+    // --- shared state for the Macro / Layout pages ---
+    public Core.Models.GameWindow? CurrentMaster
+        => Windows.FirstOrDefault(r => r.Hwnd == _masterHwnd)?.Window;
+
+    public IReadOnlyList<Core.Models.GameWindow> IncludedWindows()
+        => Windows.Where(r => r.IsIncluded).Select(r => r.Window).ToList();
+
+    public IReadOnlyList<nint> PlaybackTargets(bool includeMaster)
+    {
+        var list = Windows.Where(r => r.IsIncluded && r.Hwnd != _masterHwnd).Select(r => r.Hwnd).ToList();
+        if (includeMaster && CurrentMaster is not null)
+            list.Insert(0, _masterHwnd);
+        return list;
+    }
+
     private void OnEngineNotify(string kind, string text)
     {
         _dispatcher.TryEnqueue(() =>
@@ -178,10 +194,10 @@ public sealed partial class SyncViewModel : ObservableObject
                 ToggleSync();
                 break;
             case "toggle_record":
-                _log.Log("Record hotkey — macro recording is wired in Phase 6.");
+                App.Services.GetService<MacroViewModel>()?.ToggleRecord();
                 break;
             case "stop_playback":
-                _log.Log("Stop-playback hotkey — macro playback is wired in Phase 6.");
+                App.Services.GetService<MacroViewModel>()?.Stop();
                 break;
         }
     }

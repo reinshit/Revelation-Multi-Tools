@@ -38,11 +38,14 @@ public partial class App : Application
         sc.AddSingleton<ILoginService>(sp =>
             new LoginService(sp.GetRequiredService<IInjectorService>(),
                 AppPaths.OAuthHookDll, AppPaths.GamePath, AppPaths.RevloginConfig, AppPaths.LoginProfilesDir));
+        sc.AddSingleton<CaptionRenamer>();
 
         // ViewModels
         sc.AddSingleton<SyncViewModel>();
         sc.AddSingleton<PerformanceViewModel>();
         sc.AddSingleton<AccountsViewModel>();
+        sc.AddSingleton<MacroViewModel>();
+        sc.AddSingleton<LayoutViewModel>();
 
         return sc.BuildServiceProvider();
     }

@@ -27,26 +27,28 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Columns" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Grid.Row="0" Grid.Column="1" Value="2" Minimum="1" Width="110" SpinButtonPlacementMode="Compact" />
+                <NumberBox Grid.Row="0" Grid.Column="1" Width="120" Minimum="1" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Columns, Mode=TwoWay}" />
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="Left (px)" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Grid.Row="1" Grid.Column="1" Value="0" Width="110" SpinButtonPlacementMode="Compact" />
+                <NumberBox Grid.Row="1" Grid.Column="1" Width="120" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Left, Mode=TwoWay}" />
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="Top (px)" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Grid.Row="2" Grid.Column="1" Value="0" Width="110" SpinButtonPlacementMode="Compact" />
+                <NumberBox Grid.Row="2" Grid.Column="1" Width="120" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Top, Mode=TwoWay}" />
                 <TextBlock Grid.Row="3" Grid.Column="0" Text="Width (0 = keep)" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Grid.Row="3" Grid.Column="1" Value="0" Width="110" SpinButtonPlacementMode="Compact" />
+                <NumberBox Grid.Row="3" Grid.Column="1" Width="120" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Width, Mode=TwoWay}" />
                 <TextBlock Grid.Row="4" Grid.Column="0" Text="Height (0 = keep)" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Grid.Row="4" Grid.Column="1" Value="0" Width="110" SpinButtonPlacementMode="Compact" />
+                <NumberBox Grid.Row="4" Grid.Column="1" Width="120" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Height, Mode=TwoWay}" />
                 <TextBlock Grid.Row="5" Grid.Column="0" Text="Gap (px)" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Grid.Row="5" Grid.Column="1" Value="0" Width="110" SpinButtonPlacementMode="Compact" />
+                <NumberBox Grid.Row="5" Grid.Column="1" Width="120" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Gap, Mode=TwoWay}" />
             </Grid>
 
-            <Button Content="Arrange joined windows" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" />
+            <Button Content="Arrange joined windows" Style="{StaticResource AccentButtonStyle}"
+                    HorizontalAlignment="Left" Command="{x:Bind ViewModel.ArrangeCommand}" />
 
             <TextBlock Margin="0,8,0,0" Opacity="0.7" Text="Name pattern   ({n} = number, {title} = original)" />
-            <TextBox Text="Window {n}" MaxWidth="360" HorizontalAlignment="Left" />
+            <TextBox MaxWidth="360" HorizontalAlignment="Left"
+                     Text="{x:Bind ViewModel.RenamePattern, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="Rename" />
-                <Button Content="Restore names" />
+                <Button Content="Rename" Command="{x:Bind ViewModel.RenameCommand}" />
+                <Button Content="Restore names" Command="{x:Bind ViewModel.RestoreNamesCommand}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

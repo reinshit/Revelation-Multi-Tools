@@ -24,6 +24,7 @@ internal static class AppPaths
 
     public static string SettingsFile => Path.Combine(DataDir, "settings.json");
     public static string AccountsFile => Path.Combine(DataDir, "accounts.dat");
+    public static string MacroDir => Path.Combine(DataDir, "macros");
     public static string RevloginConfig => Path.Combine(DataDir, "revlogin_config.json");
     public static string LoginProfilesDir => Path.Combine(DataDir, "login_profiles");
 
