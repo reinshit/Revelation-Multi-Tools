@@ -11,6 +11,7 @@
 
 # Publish / self-contained output
 [Pp]ublish/
+dist/
 *.publishsettings
 
 # Logs
