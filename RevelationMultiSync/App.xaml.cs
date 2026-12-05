@@ -17,6 +17,7 @@ public partial class App : Application
     {
         InitializeComponent();
         Services = ConfigureServices();
+        Services.GetRequiredService<ISettingsService>().Load();
     }
 
     private static IServiceProvider ConfigureServices()
@@ -37,7 +38,8 @@ public partial class App : Application
                 sp.GetRequiredService<IWin32InteropService>(), AppPaths.LiteboxDll));
         sc.AddSingleton<ILoginService>(sp =>
             new LoginService(sp.GetRequiredService<IInjectorService>(),
-                AppPaths.OAuthHookDll, AppPaths.GamePath, AppPaths.RevloginConfig, AppPaths.LoginProfilesDir));
+                AppPaths.OAuthHookDll, sp.GetRequiredService<ISettingsService>(),
+                AppPaths.RevloginConfig, AppPaths.LoginProfilesDir));
         sc.AddSingleton<CaptionRenamer>();
 
         // ViewModels

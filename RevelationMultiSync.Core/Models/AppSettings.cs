@@ -10,6 +10,7 @@ public sealed class AppSettings
     public bool InjectMode { get; set; }
     public int MoveHz { get; set; } = 60;
     public string RenamePattern { get; set; } = "AutoSync {n}";
+    public string GamePath { get; set; } = @"G:\LVLUP\Revelation\tym.exe";
     public LayoutPreset Layout { get; set; } = new();
     public MacroSettings Macro { get; set; } = new();
 }

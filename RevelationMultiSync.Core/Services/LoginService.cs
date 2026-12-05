@@ -22,16 +22,16 @@ public sealed class LoginService : ILoginService
 
     private readonly IInjectorService _injector;
     private readonly string _oauthHookDll;
-    private readonly string _defaultGame;
+    private readonly ISettingsService _settings;   // game path is a setting
     private readonly string _configPath;    // revlogin_config.json (click calibration)
     private readonly string _profilesDir;   // login_profiles/<name>
 
     public LoginService(IInjectorService injector, string oauthHookDllPath,
-        string defaultGamePath, string configPath, string profilesDir)
+        ISettingsService settings, string configPath, string profilesDir)
     {
         _injector = injector;
         _oauthHookDll = oauthHookDllPath;
-        _defaultGame = defaultGamePath;
+        _settings = settings;
         _configPath = configPath;
         _profilesDir = profilesDir;
     }
@@ -42,7 +42,7 @@ public sealed class LoginService : ILoginService
         string? gamePath = null, double clickDelay = 9.0, Action<string>? onStatus = null,
         CancellationToken ct = default)
     {
-        string game = gamePath ?? _defaultGame;
+        string game = gamePath ?? _settings.Settings.GamePath;
         if (!File.Exists(game)) { Emit(onStatus, $"[!!] game not found: {game}"); return false; }
         if (!File.Exists(_oauthHookDll)) { Emit(onStatus, $"[!!] oauth_hook.dll not found: {_oauthHookDll}"); return false; }
 
