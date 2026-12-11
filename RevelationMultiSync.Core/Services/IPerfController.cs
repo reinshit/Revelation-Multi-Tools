@@ -19,4 +19,7 @@ public interface IPerfController
 
     bool Suspend(int pid);
     bool Resume(int pid);
+
+    /// <summary>Trim the process working set (EmptyWorkingSet) — reclaims physical RAM.</summary>
+    bool TrimWorkingSet(int pid);
 }

@@ -31,7 +31,8 @@ public sealed class PerfController : IPerfController
             $"lite={(c.Lite ? 1 : 0)}\n" +
             $"fps={c.Fps}\n" +
             $"resscale={c.ResScale.ToString("0.00", CultureInfo.InvariantCulture)}\n" +
-            $"farclip={c.FarClip}\n";
+            $"farclip={c.FarClip}\n" +
+            $"texbudget={c.TexBudget}\n";
 
         string path = ControlPath(pid);
         string tmp = path + ".tmp";
@@ -48,12 +49,17 @@ public sealed class PerfController : IPerfController
     public void HideWindow(nint hwnd) => _win32.ShowWindow(hwnd, false);
     public void ShowWindow(nint hwnd) => _win32.ShowWindow(hwnd, true);
 
-    public bool Suspend(int pid) => WithHandle(pid, h => PerfInterop.NtSuspendProcess(h) == 0);
-    public bool Resume(int pid) => WithHandle(pid, h => PerfInterop.NtResumeProcess(h) == 0);
+    public bool Suspend(int pid) => WithHandle(pid, PerfInterop.PROCESS_SUSPEND_RESUME, h => PerfInterop.NtSuspendProcess(h) == 0);
+    public bool Resume(int pid) => WithHandle(pid, PerfInterop.PROCESS_SUSPEND_RESUME, h => PerfInterop.NtResumeProcess(h) == 0);
 
-    private static bool WithHandle(int pid, Func<nint, bool> action)
+    // EmptyWorkingSet reclaims the process's physical RAM. Needs QUERY_INFORMATION | SET_QUOTA.
+    public bool TrimWorkingSet(int pid)
+        => WithHandle(pid, PerfInterop.PROCESS_QUERY_INFORMATION | PerfInterop.PROCESS_SET_QUOTA,
+                      PerfInterop.EmptyWorkingSet);
+
+    private static bool WithHandle(int pid, uint access, Func<nint, bool> action)
     {
-        nint h = PerfInterop.OpenProcess(PerfInterop.PROCESS_SUSPEND_RESUME, false, (uint)pid);
+        nint h = PerfInterop.OpenProcess(access, false, (uint)pid);
         if (h == 0) return false;
         try { return action(h); }
         finally { PerfInterop.CloseHandle(h); }

@@ -19,6 +19,34 @@ public sealed partial class AccountsPage : Page
 
     private void OnAdd(object sender, RoutedEventArgs e) => _ = ShowAccountDialogAsync(null);
 
+    private async void OnImport(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            nint hwnd = App.MainWindow is null ? 0 : WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow);
+            string? path = Win32OpenDialog.PickOpen(hwnd,
+                ("Accounts (accounts.dat / *.json)", "*.dat;*.json"),
+                ("All files", "*.*"));
+            if (path is null) return;  // cancelled
+
+            (int added, int skipped) = ViewModel.ImportAccounts(path);
+            await InfoAsync("Import accounts",
+                $"Imported {added} account(s).\nSkipped {skipped} (already in vault or invalid).\n\nFrom:\n{path}");
+        }
+        catch (Exception ex)
+        {
+            await InfoAsync("Import failed", ex.Message);
+        }
+    }
+
+    private Task InfoAsync(string title, string msg) => new ContentDialog
+    {
+        Title = title,
+        Content = msg,
+        CloseButtonText = "OK",
+        XamlRoot = XamlRoot,
+    }.ShowAsync().AsTask();
+
     private void OnEdit(object sender, RoutedEventArgs e)
     {
         if (RowOf(sender) is { } row) _ = ShowAccountDialogAsync(row);

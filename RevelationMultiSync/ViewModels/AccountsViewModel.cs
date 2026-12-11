@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
@@ -64,6 +65,53 @@ public sealed partial class AccountsViewModel : ObservableObject
     public void DeleteAccount(string name)
     {
         if (_store.Delete(name)) { _store.Save(); Reload(); }
+    }
+
+    /// <summary>Bulk-import from a file: an accounts.dat (DPAPI — only decrypts on the same Windows
+    /// user/machine) or a JSON export [{username,password,phone}]. New names are added to the vault;
+    /// existing names are skipped. Returns (added, skipped).</summary>
+    public (int added, int skipped) ImportAccounts(string path)
+    {
+        int added = 0, skipped = 0;
+        string text = File.ReadAllText(path);
+        var incoming = new List<(string name, string user, string pass, int cid)>();
+
+        if (text.Contains("password_enc"))
+        {
+            // accounts.dat — decrypt via a temp store
+            var tmp = new AccountStore(path);
+            tmp.Load();
+            foreach (Account a in tmp.List())
+                incoming.Add((a.Name, a.User, a.Password, a.Cid));
+        }
+        else
+        {
+            using JsonDocument doc = JsonDocument.Parse(text);
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                foreach (JsonElement el in doc.RootElement.EnumerateArray())
+                {
+                    string user =
+                        el.TryGetProperty("username", out JsonElement u1) ? u1.GetString() ?? "" :
+                        el.TryGetProperty("user", out JsonElement u2) ? u2.GetString() ?? "" : "";
+                    string pass = el.TryGetProperty("password", out JsonElement pw) ? pw.GetString() ?? "" : "";
+                    if (user.Length == 0) continue;
+                    incoming.Add((user, user, pass, -1));
+                }
+        }
+
+        foreach ((string name, string user, string pass, int cid) in incoming)
+        {
+            if (string.IsNullOrEmpty(name) || _store.Get(name) is not null) { skipped++; continue; }
+            try
+            {
+                _store.Add(new Account { Name = name, User = user, Password = pass, Cid = cid >= 0 ? cid : NextCid() });
+                added++;
+            }
+            catch { skipped++; }
+        }
+        if (added > 0) _store.Save();
+        Reload();
+        return (added, skipped);
     }
 
     [RelayCommand]

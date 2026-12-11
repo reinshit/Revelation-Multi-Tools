@@ -13,7 +13,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -29,29 +28,8 @@
                 IsOn="{x:Bind ViewModel.AutoInject, Mode=TwoWay}" />
         </StackPanel>
 
-        <Border
-            Grid.Row="2"
-            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="1"
-            CornerRadius="8"
-            Padding="12">
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="FPS" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Width="84" Minimum="1" SmallChange="5" SpinButtonPlacementMode="Compact"
-                           Value="{x:Bind ViewModel.GlobalFps, Mode=TwoWay}" />
-                <TextBlock Text="Res" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Width="90" Minimum="0.3" Maximum="1.0" SmallChange="0.1" SpinButtonPlacementMode="Compact"
-                           Value="{x:Bind ViewModel.GlobalResScale, Mode=TwoWay}" />
-                <TextBlock Text="Far" VerticalAlignment="Center" Opacity="0.7" />
-                <NumberBox Width="94" Minimum="0" SmallChange="20" SpinButtonPlacementMode="Compact"
-                           Value="{x:Bind ViewModel.GlobalFarClip, Mode=TwoWay}" />
-                <Button Content="Apply to all" Command="{x:Bind ViewModel.ApplyGlobalCommand}" />
-            </StackPanel>
-        </Border>
-
         <ListView
-            Grid.Row="3"
+            Grid.Row="2"
             Margin="0,4,0,0"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -99,10 +77,10 @@
         </ListView>
 
         <TextBlock
-            Grid.Row="4"
+            Grid.Row="3"
             Opacity="0.55"
             FontSize="12"
             TextWrapping="Wrap"
-            Text="Inject litebox, then: Render off = world stops drawing (GPU ~0, bot keeps running) · Lite = low quality + FPS cap · Res &lt; 1.0 = dynamic resolution · Far = render distance (m). Hide/Suspend save compositor / CPU." />
+            Text="Inject applies Lite automatically — one max-RAM preset: low quality + FPS cap + texture mip drop (eighth) + asset unload + a physical-RAM trim. Suspend also trims RAM. Render is separate and your choice: turning it OFF frees the most RAM (world stops drawing, bot keeps running) but fully restoring visuals may need a game restart." />
     </Grid>
 </Page>

@@ -19,9 +19,10 @@ public sealed partial class PerformanceViewModel : ObservableObject
     public ObservableCollection<PerfRow> Windows { get; } = new();
 
     [ObservableProperty] private bool autoInject;
-    [ObservableProperty] private double globalFps = 30;
-    [ObservableProperty] private double globalResScale = 1.0;
-    [ObservableProperty] private double globalFarClip = 0;
+
+    // Lite is now a fixed "max RAM" preset — no manual tuning. litebox applies the aggressive
+    // quality/mip/unload values from its own defaults; the app only drives render + lite per row.
+    private const int LiteFps = 30;
 
     public PerformanceViewModel(IWin32InteropService win32, IPerfController perf, LogService log)
     {
@@ -77,7 +78,19 @@ public sealed partial class PerformanceViewModel : ObservableObject
                 {
                     row.Injected = true;
                     WriteRow(row);
-                    _log.Log($"[perf] injected pid {pid}  (fps={(int)GlobalFps} res={GlobalResScale:0.0} far={(int)GlobalFarClip}).");
+                    _log.Log($"[perf] injected pid {pid} (Lite max{(row.Render ? "" : ", render off")}).");
+                    // Lite includes a physical-RAM trim: do it a few seconds after lite + the first
+                    // asset-unload have run, so the memory that got freed is what gets paged out.
+                    Task.Run(async () =>
+                    {
+                        await Task.Delay(4000);
+                        try
+                        {
+                            if (_perf.TrimWorkingSet(pid))
+                                _dispatcher.TryEnqueue(() => _log.Log($"[perf] pid {pid} RAM trimmed."));
+                        }
+                        catch { }
+                    });
                 }
                 else
                 {
@@ -129,23 +142,14 @@ public sealed partial class PerformanceViewModel : ObservableObject
         else
         {
             bool ok = _perf.Suspend(row.Pid);
-            if (ok) { row.Suspended = true; row.SuspendLabel = "Resume"; }
-            _log.Log(ok ? $"[perf] pid {row.Pid} suspended." : $"[perf] suspend pid {row.Pid} failed.");
+            if (ok)
+            {
+                row.Suspended = true;
+                row.SuspendLabel = "Resume";
+                try { _perf.TrimWorkingSet(row.Pid); } catch { }  // page out the frozen process now
+            }
+            _log.Log(ok ? $"[perf] pid {row.Pid} suspended + trimmed." : $"[perf] suspend pid {row.Pid} failed.");
         }
-    }
-
-    [RelayCommand]
-    public void ApplyGlobal()
-    {
-        int n = 0;
-        foreach (PerfRow row in Windows.Where(r => r.Injected))
-        {
-            WriteRow(row);
-            n++;
-        }
-        _log.Log(n > 0
-            ? $"[perf] applied to {n} instance(s): fps={(int)GlobalFps} res={GlobalResScale:0.0} far={(int)GlobalFarClip}."
-            : "[perf] nothing injected yet.");
     }
 
     public void ReleaseAll()
@@ -160,8 +164,8 @@ public sealed partial class PerformanceViewModel : ObservableObject
                 {
                     _perf.WriteControl(row.Pid, new LiteControl
                     {
-                        Render = true, Lite = row.Lite, Fps = (int)GlobalFps,
-                        ResScale = GlobalResScale, FarClip = (int)GlobalFarClip,
+                        Render = true, Lite = row.Lite, Fps = LiteFps,
+                        ResScale = 1.0, FarClip = 0, TexBudget = 0,
                     });
                 }
                 catch { }
@@ -173,13 +177,15 @@ public sealed partial class PerformanceViewModel : ObservableObject
     {
         try
         {
+            // Fixed "max RAM" preset — litebox supplies the aggressive quality/mip/unload itself.
             _perf.WriteControl(row.Pid, new LiteControl
             {
                 Render = row.Render,
                 Lite = row.Lite,
-                Fps = (int)GlobalFps,
-                ResScale = GlobalResScale,
-                FarClip = (int)GlobalFarClip,
+                Fps = LiteFps,
+                ResScale = 1.0,
+                FarClip = 0,
+                TexBudget = 0,
             });
         }
         catch (Exception ex)

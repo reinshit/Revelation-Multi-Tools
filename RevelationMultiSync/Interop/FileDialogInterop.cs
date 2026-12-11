@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace RevelationMultiSync;
@@ -37,6 +38,42 @@ internal static class Win32SaveDialog
 
     private const uint SIGDN_FILESYSPATH = 0x80058000;
 }
+
+/// <summary>Classic Win32 IFileOpenDialog picker (same elevation-safe reason as the save dialog).
+/// Single-select; returns the chosen path or null if cancelled. Call on the UI (STA) thread.</summary>
+internal static class Win32OpenDialog
+{
+    public static string? PickOpen(nint owner, params (string name, string spec)[] filters)
+    {
+        IFileDialog dlg = (IFileDialog)new FileOpenDialogRcw();
+        try
+        {
+            var specs = filters
+                .Select(f => new COMDLG_FILTERSPEC { pszName = f.name, pszSpec = f.spec })
+                .ToArray();
+            dlg.SetFileTypes((uint)specs.Length, specs);
+
+            const int CANCELLED = unchecked((int)0x800704C7);
+            int hr = dlg.Show(owner);
+            if (hr == CANCELLED) return null;
+            if (hr != 0) Marshal.ThrowExceptionForHR(hr);
+
+            dlg.GetResult(out IShellItem item);
+            try
+            {
+                item.GetDisplayName(0x80058000, out nint p);  // SIGDN_FILESYSPATH
+                string path = Marshal.PtrToStringUni(p) ?? "";
+                Marshal.FreeCoTaskMem(p);
+                return string.IsNullOrEmpty(path) ? null : path;
+            }
+            finally { Marshal.ReleaseComObject(item); }
+        }
+        finally { Marshal.ReleaseComObject(dlg); }
+    }
+}
+
+[ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")]
+internal class FileOpenDialogRcw { }
 
 [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
 internal struct COMDLG_FILTERSPEC

@@ -15,6 +15,7 @@ public interface IAccountCreatorService
     /// <param name="prefix">Username prefix; random digits are appended to reach a unique name.</param>
     /// <param name="headless">True = silent browser; if a CAPTCHA challenge is required it will stall
     /// (CaptchaBlocked) — re-run with false so the user can solve it.</param>
+    /// <param name="proxy">Optional proxy for both the availability check and the browser (null = direct).</param>
     Task<CreateResult> CreateOneAsync(string prefix, int passwordLength, bool headless,
-        Action<string>? onStatus = null, CancellationToken ct = default);
+        ProxySpec? proxy = null, Action<string>? onStatus = null, CancellationToken ct = default);
 }

@@ -26,7 +26,12 @@
  *     fps=30          (frame-rate cap applied while lite=1)
  *     resscale=1.0    (0.1..1.0; <1.0 renders world at that fraction)
  *     farclip=0       (metres; 0 = off, else clamp main camera far plane)
- * Defaults on inject (file absent): render=1, lite=1, fps=30, resscale=1.0, farclip=0.
+ *     texq=2          (0..3 texture mip limit forced while lite: 0 full..3 eighth)
+ *     texbudget=0     (MB; >0 caps texture streaming memory = resident texture RAM)
+ *     unload=60       (seconds between Resources.UnloadUnusedAssets while lite; 0=off)
+ * Defaults on inject (file absent): render=1, lite=1, fps=30, resscale=1.0, farclip=0,
+ *                                   texq=2, texbudget=0, unload=60.
+ * RAM: texq/texbudget/unload are the levers that cut resident texture RAM (not just GPU).
  *
  * Log: %TEMP%\litebox.log   RVAs are build-specific (Il2CppDumper script.json).
  * Build: build_litebox.ps1 (MinGW-w64 + vendored MinHook).
@@ -53,9 +58,12 @@
 #define RVA_set_globalTextureMipmapLimit 47647712u  /* QualitySettings.set_globalTextureMipmapLimit(int) */
 #define RVA_set_lodBias                  47647776u  /* QualitySettings.set_lodBias(float) */
 #define RVA_set_shadowCascades           47648096u  /* QualitySettings.set_shadowCascades(int) */
+#define RVA_set_streamMipActive          47648672u  /* QualitySettings.set_streamingMipmapsActive(bool) */
+#define RVA_set_streamMipBudget          47648992u  /* QualitySettings.set_streamingMipmapsMemoryBudget(float MB) */
+#define RVA_UnloadUnusedAssets           47840400u  /* UnityEngine.Resources.UnloadUnusedAssets() */
 
 /* ---- clamp values applied while lite=1 (tunables) -------------------------- */
-#define V_MIPMAP   2       /* drop 2 mip levels -> quarter-res textures */
+#define V_MIPMAP   3       /* drop 3 mip levels -> eighth-res textures (max RAM cut) */
 #define V_LOD      0.4f
 
 /* ---- control state (int for atomic InterlockedExchange) -------------------- */
@@ -65,9 +73,18 @@ static volatile LONG g_fps      = 30;   /* fps cap while lite */
 static volatile LONG g_resscale = 100;  /* percent 10..100 (100 = off) */
 static volatile LONG g_farclip  = 0;    /* metres, 0 = off */
 
-/* remembered game-requested values so lite=off can restore fps/vsync */
-static volatile LONG g_game_fps   = -1;
-static volatile LONG g_game_vsync = -1;
+/* RAM levers, applied while lite=1 (cut resident texture RAM, not just GPU) */
+static volatile LONG g_texq      = V_MIPMAP; /* 0..3 texture mip limit forced proactively */
+static volatile LONG g_texbudget = 0;        /* MB; >0 = cap texture streaming memory */
+static volatile LONG g_unload    = 60;       /* seconds between UnloadUnusedAssets (0 = off) */
+
+/* remembered game-requested values so lite=off can restore them */
+static volatile LONG g_game_fps        = -1;
+static volatile LONG g_game_vsync      = -1;
+static volatile LONG g_game_pixelLight = -1;
+static volatile LONG g_game_shadowCasc = -1;
+static float         g_game_shadowDist = -1.0f;  /* set/read on the main (setter) thread only */
+static float         g_game_lod        = -1.0f;
 
 /* ---- il2cpp function typedefs ---------------------------------------------- */
 typedef void *(*get_main_t)(void *mi);
@@ -76,12 +93,16 @@ typedef void  (*set_farclip_t)(void *self, float value, void *mi);
 typedef void  (*resize_t)(float ws, float hs, void *mi);
 typedef void  (*set_i_t)(int32_t v, void *mi);
 typedef void  (*set_f_t)(float v, void *mi);
+typedef void *(*unload_t)(void *mi);
 typedef void  (*hsss_t)(void *thisptr);
 
 static get_main_t    p_get_main;
 static set_enabled_t p_set_enabled;
 static set_farclip_t p_set_farclip;
 static resize_t      p_resize;
+static set_i_t       p_set_streamActive;   /* called directly (not hooked) */
+static set_f_t       p_set_streamBudget;
+static unload_t      p_unload_unused;
 
 /* trampolines (real originals) filled by MinHook */
 static set_i_t o_targetFrameRate, o_pixelLightCount, o_vSyncCount, o_mipmapLimit, o_shadowCascades;
@@ -102,11 +123,11 @@ static void lg(const char *fmt, ...) {
 }
 
 /* ---- quality clamp detours (gated by g_lite) ------------------------------- */
-static void hk_shadowDistance(float v, void *mi)  { o_shadowDistance(g_lite ? 0.0f : v, mi); }
-static void hk_lodBias(float v, void *mi)         { o_lodBias(g_lite ? V_LOD : v, mi); }
-static void hk_pixelLightCount(int32_t v, void *mi){ o_pixelLightCount(g_lite ? 0 : v, mi); }
+static void hk_shadowDistance(float v, void *mi)  { g_game_shadowDist = v; o_shadowDistance(g_lite ? 0.0f : v, mi); }
+static void hk_lodBias(float v, void *mi)         { g_game_lod = v; o_lodBias(g_lite ? V_LOD : v, mi); }
+static void hk_pixelLightCount(int32_t v, void *mi){ InterlockedExchange(&g_game_pixelLight, v); o_pixelLightCount(g_lite ? 0 : v, mi); }
 static void hk_mipmapLimit(int32_t v, void *mi)   { o_mipmapLimit(g_lite ? V_MIPMAP : v, mi); }
-static void hk_shadowCascades(int32_t v, void *mi){ o_shadowCascades(g_lite ? 0 : v, mi); }
+static void hk_shadowCascades(int32_t v, void *mi){ InterlockedExchange(&g_game_shadowCasc, v); o_shadowCascades(g_lite ? 0 : v, mi); }
 static void hk_vSyncCount(int32_t v, void *mi)    { InterlockedExchange(&g_game_vsync, v);
                                                     o_vSyncCount(g_lite ? 0 : v, mi); }
 static void hk_targetFrameRate(int32_t v, void *mi){ InterlockedExchange(&g_game_fps, v);
@@ -149,12 +170,50 @@ static void enforce(void) {
     /* fps cap: force every tick while lite so a rare game re-apply can't win */
     if (lite && o_targetFrameRate) o_targetFrameRate(g_fps, NULL);
 
+    /* Lite quality + RAM levers, forced proactively on the MAIN THREAD every ~2s so that
+       injecting with lite=1 takes FULL effect immediately -- without waiting for the game
+       to re-apply quality. The clamp hooks only fire when the game calls the setters, so a
+       mid-scene inject would otherwise show nothing until a manual toggle or a scene change. */
+    {
+        static ULONGLONG last_q = 0, last_unload = 0;
+        static LONG last_budget = -999;
+        if (lite && now - last_q > 2000) {
+            if (o_shadowDistance)  o_shadowDistance(0.0f, NULL);
+            if (o_shadowCascades)  o_shadowCascades(0, NULL);
+            if (o_pixelLightCount) o_pixelLightCount(0, NULL);
+            if (o_lodBias)         o_lodBias(V_LOD, NULL);
+            if (o_mipmapLimit)     o_mipmapLimit(g_texq, NULL);   /* texture mip -> lower RAM on reload */
+            if (o_vSyncCount)      o_vSyncCount(0, NULL);
+            last_q = now;
+        }
+        if (lite && g_unload > 0 && p_unload_unused && now - last_unload > (ULONGLONG)g_unload * 1000) {
+            p_unload_unused(NULL);                              /* AsyncOperation; ignore return */
+            last_unload = now;
+        }
+        /* streaming budget: apply on change (lift the cap when set back to 0) */
+        if (p_set_streamBudget && g_texbudget != last_budget) {
+            if (g_texbudget > 0) {
+                if (p_set_streamActive) p_set_streamActive(1, NULL);  /* enable mipmap streaming */
+                p_set_streamBudget((float)g_texbudget, NULL);         /* cap resident texture MB */
+            } else {
+                p_set_streamBudget(4096.0f, NULL);                    /* 0 = lift any cap */
+            }
+            last_budget = g_texbudget;
+        }
+    }
+
     if (lite != last_lite) {
         if (lite) {
             if (o_vSyncCount) o_vSyncCount(0, NULL);
         } else {
+            /* restore the game's own quality so lite=off is transparent (not stuck low) */
             if (o_targetFrameRate) o_targetFrameRate(g_game_fps > 0 ? g_game_fps : 60, NULL);
             if (o_vSyncCount)      o_vSyncCount(g_game_vsync >= 0 ? g_game_vsync : 1, NULL);
+            if (o_shadowDistance && g_game_shadowDist >= 0.0f) o_shadowDistance(g_game_shadowDist, NULL);
+            if (o_lodBias && g_game_lod > 0.0f)                o_lodBias(g_game_lod, NULL);
+            if (o_pixelLightCount && g_game_pixelLight >= 0)   o_pixelLightCount(g_game_pixelLight, NULL);
+            if (o_shadowCascades && g_game_shadowCasc >= 0)    o_shadowCascades(g_game_shadowCasc, NULL);
+            if (o_mipmapLimit)                                 o_mipmapLimit(0, NULL);  /* full-res textures */
         }
         lg("[litebox] lite=%s render=%s fps=%ld resscale=%ld farclip=%ld",
            lite ? "ON" : "off", render ? "ON" : "off", (long)g_fps, (long)rs, (long)fc);
@@ -184,6 +243,9 @@ static void parse_line(const char *line) {
         if (pct < 10) pct = 10; if (pct > 100) pct = 100;
         InterlockedExchange(&g_resscale, pct);
     }
+    else if (!strcmp(key, "texq"))      { LONG q = (LONG)d; if (q < 0) q = 0; if (q > 3) q = 3; InterlockedExchange(&g_texq, q); }
+    else if (!strcmp(key, "texbudget")) InterlockedExchange(&g_texbudget, (LONG)(d > 0 ? d : 0));
+    else if (!strcmp(key, "unload"))    InterlockedExchange(&g_unload, (LONG)(d >= 0 ? d : 0));
 }
 
 static DWORD WINAPI poll_thread(LPVOID unused) {
@@ -220,10 +282,13 @@ static DWORD WINAPI worker(LPVOID unused) {
     if (!ga) { lg("GameAssembly.dll not found; abort."); return 0; }
     char *base = (char *)ga;
 
-    p_get_main    = (get_main_t)(base + RVA_Camera_get_main);
-    p_set_enabled = (set_enabled_t)(base + RVA_Behaviour_set_enabled);
-    p_set_farclip = (set_farclip_t)(base + RVA_Camera_set_farClip);
-    p_resize      = (resize_t)(base + RVA_ResizeBuffers);
+    p_get_main         = (get_main_t)(base + RVA_Camera_get_main);
+    p_set_enabled      = (set_enabled_t)(base + RVA_Behaviour_set_enabled);
+    p_set_farclip      = (set_farclip_t)(base + RVA_Camera_set_farClip);
+    p_resize           = (resize_t)(base + RVA_ResizeBuffers);
+    p_set_streamActive = (set_i_t)(base + RVA_set_streamMipActive);
+    p_set_streamBudget = (set_f_t)(base + RVA_set_streamMipBudget);
+    p_unload_unused    = (unload_t)(base + RVA_UnloadUnusedAssets);
     lg("=== litebox loaded, pid %lu, GameAssembly=%p ===", GetCurrentProcessId(), (void *)ga);
 
     if (MH_Initialize() != MH_OK) { lg("MH_Initialize failed"); return 0; }
@@ -239,7 +304,7 @@ static DWORD WINAPI worker(LPVOID unused) {
     if (!arm(ga, RVA_HSSS, (void *)hk_HSSS, (void **)&o_hsss, "HSSS")) {
         lg("HSSS hook failed -- render/farclip/resscale enforcement disabled");
     }
-    lg("hooks installed. Control: %%TEMP%%\\revlite_%lu.txt (render/lite/fps/resscale/farclip)",
+    lg("hooks installed. Control: %%TEMP%%\\revlite_%lu.txt (render/lite/fps/resscale/farclip/texq/texbudget/unload)",
        GetCurrentProcessId());
     CreateThread(NULL, 0, poll_thread, NULL, 0, NULL);
     return 0;

@@ -40,6 +40,25 @@ public sealed partial class ZingIdGenViewModel : ObservableObject
     [ObservableProperty] private bool busy;
     [ObservableProperty] private string summary = "Idle.";
 
+    [ObservableProperty] private bool useProxy;
+    [ObservableProperty] private string proxyList = "";
+
+    /// <summary>Live hint under the proxy box: how many lines parsed OK.</summary>
+    public string ProxyHint
+    {
+        get
+        {
+            if (!UseProxy) return "Proxy off — connecting directly.";
+            int n = ProxySpec.ParseList(ProxyList).Count;
+            return n == 0
+                ? "No valid proxy yet. One per line: host:port · host:port:user:pass · socks5://host:port"
+                : $"{n} proxy loaded — rotating one per account.";
+        }
+    }
+
+    partial void OnUseProxyChanged(bool value) => OnPropertyChanged(nameof(ProxyHint));
+    partial void OnProxyListChanged(string value) => OnPropertyChanged(nameof(ProxyHint));
+
     public ZingIdGenViewModel(IAccountCreatorService creator, AccountsViewModel accounts, LogService log)
     {
         _creator = creator;
@@ -58,12 +77,14 @@ public sealed partial class ZingIdGenViewModel : ObservableObject
         if (n < 1) n = 1;
         string pfx = Prefix;
         bool hl = Headless, vault = AddToVault;
+        var proxies = UseProxy ? ProxySpec.ParseList(ProxyList) : new List<ProxySpec>();
 
         Busy = true;
         Summary = $"Creating {n}…";
         _cts = new CancellationTokenSource();
         CancellationToken ct = _cts.Token;
-        _log.Log($"[ZingID Gen] start: {n} account(s), prefix '{pfx}', headless={hl}, vault={vault}.");
+        _log.Log($"[ZingID Gen] start: {n} account(s), prefix '{pfx}', headless={hl}, vault={vault}, " +
+                 (proxies.Count > 0 ? $"proxies={proxies.Count} (rotating)." : "no proxy."));
 
         Task.Run(async () =>
         {
@@ -77,10 +98,12 @@ public sealed partial class ZingIdGenViewModel : ObservableObject
 
                 void Status(string m) => _dispatcher.TryEnqueue(() => _log.Log($"[gen {i + 1}/{n}] {m}"));
 
+                ProxySpec? proxy = proxies.Count > 0 ? proxies[i % proxies.Count] : null;
+
                 CreateResult r;
                 try
                 {
-                    r = await _creator.CreateOneAsync(pfx, 10, hl, Status, ct);
+                    r = await _creator.CreateOneAsync(pfx, 10, hl, proxy, Status, ct);
                 }
                 catch (OperationCanceledException)
                 {

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
@@ -17,11 +18,24 @@ public sealed class AccountCreatorService : IAccountCreatorService
     private const string RegisterUrl = "https://id.zing.vn/v2/register";
     private const string CheckUrl = "https://id.zing.vn/checkaccount";
 
-    private static readonly HttpClient Http = CreateHttp();
+    private static readonly HttpClient Http = CreateHttp(null);
 
-    private static HttpClient CreateHttp()
+    // Builds the availability-check client. With a proxy it routes the /checkaccount probe through
+    // the SAME proxy as the browser, so the username check and the register come from one IP.
+    private static HttpClient CreateHttp(ProxySpec? proxy)
     {
-        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        HttpClient h;
+        if (proxy is not null)
+        {
+            var wp = new WebProxy(proxy.Server);
+            if (proxy.HasAuth) wp.Credentials = new NetworkCredential(proxy.Username, proxy.Password ?? "");
+            h = new HttpClient(new HttpClientHandler { Proxy = wp, UseProxy = true })
+            { Timeout = TimeSpan.FromSeconds(20) };
+        }
+        else
+        {
+            h = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        }
         h.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36");
         h.DefaultRequestHeaders.TryAddWithoutValidation("Referer", RegisterUrl);
@@ -31,10 +45,13 @@ public sealed class AccountCreatorService : IAccountCreatorService
     private static void Emit(Action<string>? cb, string m) => cb?.Invoke(m);
 
     /// <summary>Raw availability flag (1 = free, other = taken/invalid, -1 = unparseable).</summary>
-    public async Task<int> CheckFlagAsync(string username, CancellationToken ct = default)
+    public Task<int> CheckFlagAsync(string username, CancellationToken ct = default)
+        => CheckFlagAsync(username, Http, ct);
+
+    private static async Task<int> CheckFlagAsync(string username, HttpClient http, CancellationToken ct)
     {
         string url = $"{CheckUrl}?ACC={Uri.EscapeDataString(username)}&t={DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        string body = await Http.GetStringAsync(url, ct);
+        string body = await http.GetStringAsync(url, ct);
         Match m = Regex.Match(body, "\"flag\"\\s*:\\s*(\\d+)");
         return m.Success ? int.Parse(m.Groups[1].Value) : -1;
     }
@@ -46,9 +63,13 @@ public sealed class AccountCreatorService : IAccountCreatorService
     }
 
     public async Task<CreateResult> CreateOneAsync(string prefix, int passwordLength, bool headless,
-        Action<string>? onStatus = null, CancellationToken ct = default)
+        ProxySpec? proxy = null, Action<string>? onStatus = null, CancellationToken ct = default)
     {
         var res = new CreateResult();
+
+        // route the availability probe through the same proxy as the browser (disposed on exit)
+        using HttpClient? ownedHttp = proxy is not null ? CreateHttp(proxy) : null;
+        HttpClient checkHttp = ownedHttp ?? Http;
 
         // 1) find an available username
         string pwd = RegGen.Password(passwordLength);
@@ -58,7 +79,7 @@ public sealed class AccountCreatorService : IAccountCreatorService
             ct.ThrowIfCancellationRequested();
             string cand = RegGen.Username(prefix);
             int flag;
-            try { flag = await CheckFlagAsync(cand, ct); }
+            try { flag = await CheckFlagAsync(cand, checkHttp, ct); }
             catch (Exception e)
             {
                 Emit(onStatus, $"[~] availability check failed ({e.Message}); trying '{cand}' anyway");
@@ -83,7 +104,13 @@ public sealed class AccountCreatorService : IAccountCreatorService
         try
         {
             pw = await Microsoft.Playwright.Playwright.CreateAsync();
-            browser = await pw.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = headless });
+            var launchOpts = new BrowserTypeLaunchOptions { Headless = headless };
+            if (proxy is not null)
+            {
+                launchOpts.Proxy = new Proxy { Server = proxy.Server, Username = proxy.Username, Password = proxy.Password };
+                Emit(onStatus, $"[*] using proxy {proxy.Server}");
+            }
+            browser = await pw.Chromium.LaunchAsync(launchOpts);
             IBrowserContext bctx = await browser.NewContextAsync(new BrowserNewContextOptions
             {
                 ViewportSize = new ViewportSize { Width = 1280, Height = 920 },
