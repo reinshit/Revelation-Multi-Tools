@@ -8,11 +8,11 @@ record macros, arrange windows, and run extra clients light so the machine can t
 
 | Page | What it does |
 |------|--------------|
-| **Accounts** | Stores accounts in a DPAPI-encrypted vault (per-user, never leaves the machine) and auto-logs each one into the client via a scripted browser flow. |
-| **ZingID Gen** | Batch-creates Zing (`id.zing.vn`) accounts by driving the real signup page with Playwright: random name / strong password / phone (`845…`), username checked for availability first. The invisible reCAPTCHA stays native — any challenge is left for you to solve (no solving/bypassing). Live results table, **Add to Accounts** (into the vault), and **Save as JSON**. |
+| **Accounts** | Stores accounts in a DPAPI-encrypted vault (per-user, never leaves the machine) and auto-logs each one into the client via a scripted browser flow. Reveal a saved password per row (decrypted locally), and **Import** accounts in bulk from an `accounts.dat` or a JSON export (skips duplicates). |
+| **ZingID Gen** | Batch-creates Zing (`id.zing.vn`) accounts by driving the real signup page with Playwright: random name / strong password / phone (`845…`), username checked for availability first. The invisible reCAPTCHA stays native — any challenge is left for you to solve (no solving/bypassing). Live results table, **Add to Accounts** (into the vault), and **Save as JSON**. Optional **proxy** with per-account rotation (`host:port`, `host:port:user:pass`, `user:pass@host:port`, `socks5://…`) used for both the availability check and the browser. |
 | **Sync** | Scans for game windows, picks a master, and broadcasts its keyboard/mouse to the followers via an injected hook DLL (`syncinput.dll`) with a WndProc focus-fake. Live DWM thumbnails of every window. |
 | **Macro** | Records an input sequence on the master and replays it across the synced windows. |
-| **Performance** | Clamps render distance / dynamic resolution and can turn rendering off per window (`litebox.dll`), plus hide + suspend background clients to free GPU/CPU. |
+| **Performance** | Per-window multi-box levers (`litebox.dll` + Win32). **Lite** (auto-applied on inject) is one max-RAM preset: low quality, FPS cap, eighth-res textures, periodic asset unload, and a physical-RAM trim. **Lock RAM** hard-caps a window's physical RAM at a chosen cap (default 1 GB) **without suspending** — RAM can't climb back and the bot keeps running (best for idle/background boxes). **Render** is a separate toggle (OFF frees the most RAM — world stops drawing, bot keeps running — but fully restoring visuals may need a game restart). **Hide** and **Suspend** (auto-trims RAM) park background clients. |
 | **Layout** | Tiles / arranges the game windows on screen. |
 
 ## Architecture
