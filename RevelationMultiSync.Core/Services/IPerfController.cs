@@ -22,4 +22,11 @@ public interface IPerfController
 
     /// <summary>Trim the process working set (EmptyWorkingSet) — reclaims physical RAM.</summary>
     bool TrimWorkingSet(int pid);
+
+    /// <summary>Hard-cap the working set at <paramref name="maxMb"/> MB without suspending —
+    /// physical RAM can't exceed it (Windows pages out the rest).</summary>
+    bool LockWorkingSet(int pid, int maxMb);
+
+    /// <summary>Remove the hard working-set cap — back to system-managed.</summary>
+    bool UnlockWorkingSet(int pid);
 }

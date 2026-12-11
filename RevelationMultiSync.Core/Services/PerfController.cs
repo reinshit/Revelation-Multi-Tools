@@ -57,6 +57,24 @@ public sealed class PerfController : IPerfController
         => WithHandle(pid, PerfInterop.PROCESS_QUERY_INFORMATION | PerfInterop.PROCESS_SET_QUOTA,
                       PerfInterop.EmptyWorkingSet);
 
+    // Hard-cap physical RAM at maxMb without suspending — the process keeps running, Windows
+    // pages out the excess. Great for idle/background boxes; too tight on an active box = paging.
+    public bool LockWorkingSet(int pid, int maxMb)
+    {
+        if (maxMb < 64) maxMb = 64;
+        long maxBytes = (long)maxMb * 1024 * 1024;
+        nint max = (nint)maxBytes;
+        nint min = (nint)Math.Min(maxBytes, 48L * 1024 * 1024);   // 48 MB floor
+        return WithHandle(pid, PerfInterop.PROCESS_QUERY_INFORMATION | PerfInterop.PROCESS_SET_QUOTA,
+            h => PerfInterop.SetProcessWorkingSetSizeEx(h, min, max,
+                     PerfInterop.QUOTA_LIMITS_HARDWS_MAX_ENABLE | PerfInterop.QUOTA_LIMITS_HARDWS_MIN_DISABLE));
+    }
+
+    // Remove the hard cap: (-1,-1,0) resets to system-managed (dynamic) working set.
+    public bool UnlockWorkingSet(int pid)
+        => WithHandle(pid, PerfInterop.PROCESS_QUERY_INFORMATION | PerfInterop.PROCESS_SET_QUOTA,
+            h => PerfInterop.SetProcessWorkingSetSizeEx(h, (nint)(-1), (nint)(-1), 0));
+
     private static bool WithHandle(int pid, uint access, Func<nint, bool> action)
     {
         nint h = PerfInterop.OpenProcess(access, false, (uint)pid);

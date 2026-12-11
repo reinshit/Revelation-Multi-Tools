@@ -24,6 +24,8 @@ public sealed partial class PerformanceViewModel : ObservableObject
     // quality/mip/unload values from its own defaults; the app only drives render + lite per row.
     private const int LiteFps = 30;
 
+    [ObservableProperty] private double lockRamMb = 1024;   // Lock RAM hard-cap (MB), default 1 GB
+
     public PerformanceViewModel(IWin32InteropService win32, IPerfController perf, LogService log)
     {
         _win32 = win32;
@@ -54,6 +56,8 @@ public sealed partial class PerformanceViewModel : ObservableObject
                 row.Suspended = old.Suspended;
                 row.HideLabel = old.HideLabel;
                 row.SuspendLabel = old.SuspendLabel;
+                row.Locked = old.Locked;
+                row.LockLabel = old.LockLabel;
             }
             Windows.Add(row);
             if (AutoInject && !row.Injected && !_injecting.Contains(w.Pid))
@@ -152,12 +156,34 @@ public sealed partial class PerformanceViewModel : ObservableObject
         }
     }
 
+    // Lock = hard-cap physical RAM at the global cap (MB) WITHOUT suspending — the game/bot keeps
+    // running but RAM can't climb past the cap. Best for idle/background boxes.
+    public void ToggleLock(PerfRow row)
+    {
+        if (row.Locked)
+        {
+            bool ok = _perf.UnlockWorkingSet(row.Pid);
+            row.Locked = false;
+            row.LockLabel = "Lock";
+            _log.Log(ok ? $"[perf] pid {row.Pid} RAM unlocked." : $"[perf] unlock pid {row.Pid} failed.");
+        }
+        else
+        {
+            int mb = (int)LockRamMb;
+            if (mb < 64) mb = 64;
+            bool ok = _perf.LockWorkingSet(row.Pid, mb);
+            if (ok) { row.Locked = true; row.LockLabel = "Unlock"; }
+            _log.Log(ok ? $"[perf] pid {row.Pid} RAM locked at {mb} MB (no suspend)." : $"[perf] lock pid {row.Pid} failed.");
+        }
+    }
+
     public void ReleaseAll()
     {
         foreach (PerfRow row in Windows)
         {
             if (row.Suspended) { try { _perf.Resume(row.Pid); } catch { } row.Suspended = false; }
             if (row.Hidden) { try { _perf.ShowWindow(row.Hwnd); } catch { } row.Hidden = false; }
+            if (row.Locked) { try { _perf.UnlockWorkingSet(row.Pid); } catch { } row.Locked = false; }
             if (row.Injected)
             {
                 try

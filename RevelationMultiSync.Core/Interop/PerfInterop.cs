@@ -25,4 +25,13 @@ internal static class PerfInterop
     // pages move to standby/pagefile). Best paired with Suspend for idle multi-box instances.
     [DllImport("psapi.dll", SetLastError = true)]
     internal static extern bool EmptyWorkingSet(nint hProcess);
+
+    // Hard-cap the working set so physical RAM can't exceed the max (Windows pages out the rest,
+    // the process keeps running — no suspend). Needs QUERY_INFORMATION | SET_QUOTA.
+    internal const uint QUOTA_LIMITS_HARDWS_MIN_DISABLE = 0x00000002;
+    internal const uint QUOTA_LIMITS_HARDWS_MAX_ENABLE  = 0x00000004;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    internal static extern bool SetProcessWorkingSetSizeEx(
+        nint hProcess, nint dwMinimumWorkingSetSize, nint dwMaximumWorkingSetSize, uint flags);
 }

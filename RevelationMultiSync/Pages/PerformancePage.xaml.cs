@@ -65,4 +65,9 @@ public sealed partial class PerformancePage : Page
     {
         if (RowOf(sender) is { } row) ViewModel.ToggleSuspend(row);
     }
+
+    private void OnLock(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row) ViewModel.ToggleLock(row);
+    }
 }

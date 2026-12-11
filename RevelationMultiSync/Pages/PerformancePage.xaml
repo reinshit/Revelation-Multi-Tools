@@ -26,6 +26,11 @@
                 OffContent="Auto-inject on scan"
                 OnContent="Auto-inject on scan"
                 IsOn="{x:Bind ViewModel.AutoInject, Mode=TwoWay}" />
+            <TextBlock Text="Lock cap (MB)" VerticalAlignment="Center" Opacity="0.7"
+                       ToolTipService.ToolTip="Max physical RAM per locked instance. Lock caps RAM without suspending — the bot keeps running." />
+            <NumberBox Width="116" Minimum="128" SmallChange="128" SpinButtonPlacementMode="Compact"
+                       VerticalAlignment="Center"
+                       Value="{x:Bind ViewModel.LockRamMb, Mode=TwoWay}" />
         </StackPanel>
 
         <ListView
@@ -42,6 +47,7 @@
                     <Grid Padding="4,8,4,8" ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -68,7 +74,10 @@
                                 Content="{x:Bind HideLabel, Mode=OneWay}" Click="OnHide" />
                         <Button Grid.Column="4" VerticalAlignment="Center" MinWidth="80"
                                 Content="{x:Bind SuspendLabel, Mode=OneWay}" Click="OnSuspend" />
-                        <Button Grid.Column="5" VerticalAlignment="Center" MinWidth="80" Margin="0,0,4,0"
+                        <Button Grid.Column="5" VerticalAlignment="Center" MinWidth="64"
+                                Content="{x:Bind LockLabel, Mode=OneWay}" Click="OnLock"
+                                ToolTipService.ToolTip="Hard-cap RAM at the cap (MB) without suspending — bot keeps running" />
+                        <Button Grid.Column="6" VerticalAlignment="Center" MinWidth="80" Margin="0,0,4,0"
                                 Content="{x:Bind InjectLabel, Mode=OneWay}"
                                 IsEnabled="{x:Bind CanInject, Mode=OneWay}" Click="OnInject" />
                     </Grid>
@@ -81,6 +90,6 @@
             Opacity="0.55"
             FontSize="12"
             TextWrapping="Wrap"
-            Text="Inject applies Lite automatically — one max-RAM preset: low quality + FPS cap + texture mip drop (eighth) + asset unload + a physical-RAM trim. Suspend also trims RAM. Render is separate and your choice: turning it OFF frees the most RAM (world stops drawing, bot keeps running) but fully restoring visuals may need a game restart." />
+            Text="Inject applies Lite automatically (one max-RAM preset: low quality + FPS cap + eighth-res textures + asset unload + a RAM trim). Lock caps a box's physical RAM at the cap (MB) WITHOUT suspending — RAM can't climb back, the bot keeps running (best for idle/background boxes; too tight on the box you actively play = paging/lag). Suspend freezes + trims. Render is separate: OFF frees the most RAM but fully restoring visuals may need a game restart." />
     </Grid>
 </Page>

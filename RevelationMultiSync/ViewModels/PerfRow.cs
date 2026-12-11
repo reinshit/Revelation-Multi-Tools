@@ -22,9 +22,11 @@ public sealed partial class PerfRow : ObservableObject
     [ObservableProperty] private bool lite = true;
     [ObservableProperty] private string hideLabel = "Hide";
     [ObservableProperty] private string suspendLabel = "Suspend";
+    [ObservableProperty] private string lockLabel = "Lock";
 
     public bool Hidden { get; set; }
     public bool Suspended { get; set; }
+    public bool Locked { get; set; }
 
     public bool CanInject => !Injected;
     public string InjectLabel => Injected ? "Injected" : "Inject";
