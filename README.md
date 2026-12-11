@@ -4,11 +4,6 @@ A multi-boxing companion for the **Revelation Mobile / Thiên Dụ** PC client (
 Broadcast one set of inputs to many game windows, auto-login each account, create new accounts,
 record macros, arrange windows, and run extra clients light so the machine can take more of them.
 
-Rewritten from the original Python/customtkinter prototype to **C# / .NET 10 + WinUI 3**.
-
-> Personal tooling for accounts I own. Requires Administrator (global input hooks + DLL injection
-> into a game that may itself be elevated).
-
 ## Features
 
 | Page | What it does |
